@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "231812525514",
+    "project_id": "skayla-web",
+    "storage_bucket": "skayla-web.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:231812525514:android:d49976ea6e3be116a3b333",
+        "android_client_info": {
+          "package_name": "com.example.skayla_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "231812525514-klf990144povvt5mhlhr0475okrf2r52.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFMmp5s65zxZE3jwZInmQANnK5ovimaQ8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "231812525514-klf990144povvt5mhlhr0475okrf2r52.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
