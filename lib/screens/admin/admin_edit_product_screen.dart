@@ -1,10 +1,9 @@
-import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../data/restaurant_menu.dart';
 
 class AdminEditProductScreen extends StatefulWidget {
   final String productId;
@@ -17,8 +16,8 @@ class AdminEditProductScreen extends StatefulWidget {
 class _AdminEditProductScreenState extends State<AdminEditProductScreen> {
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
-  String _selectedCategory = 'home-decor';
-  final List<String> _categories = ['home-decor', 'silicone', 'resin', 'paints'];
+  final _descriptionController = TextEditingController();
+  String _selectedCategory = restaurantCategories.first;
   Uint8List? _newImageBytes;
   String? _newFileName;
   String? _existingImageUrl;
@@ -30,12 +29,25 @@ class _AdminEditProductScreenState extends State<AdminEditProductScreen> {
     _loadProduct();
   }
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _priceController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadProduct() async {
-    final doc = await FirebaseFirestore.instance.collection('products').doc(widget.productId).get();
-    if (doc.exists) {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('products')
+          .doc(widget.productId)
+          .get();
+      if (!doc.exists || !mounted) return;
+
       final data = doc.data()!;
       setState(() {
-        _nameController.text = data['name'] ?? '';
+        _nameController.text = data['name'] ?? data['title'] ?? '';
         final priceVal = data['price'];
         if (priceVal is String) {
           _priceController.text = priceVal;
@@ -44,16 +56,26 @@ class _AdminEditProductScreenState extends State<AdminEditProductScreen> {
         } else {
           _priceController.text = '0';
         }
-        _existingImageUrl = data['image'];
-        if (data['category'] != null && _categories.contains(data['category'])) {
+        _descriptionController.text = data['description'] ?? '';
+        _existingImageUrl = data['image']?.toString();
+        if (restaurantCategories.contains(data['category'])) {
           _selectedCategory = data['category'];
         }
       });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Unable to load menu item: $e')));
+      }
     }
   }
 
   Future<void> _pickImage() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      withData: true,
+    );
     if (result != null && result.files.single.bytes != null) {
       setState(() {
         _newImageBytes = result.files.single.bytes;
@@ -62,63 +84,37 @@ class _AdminEditProductScreenState extends State<AdminEditProductScreen> {
     }
   }
 
-  Future<String?> _uploadToCloudinary(Uint8List bytes) async {
-    try {
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse('https://api.cloudinary.com/v1_1/dcsqf8dst/image/upload'),
-      );
-
-      request.fields['upload_preset'] = 'skayla-web';
-      request.fields['cloud_name'] = 'dcsqf8dst';
-
-      request.files.add(http.MultipartFile.fromBytes(
-        'file',
-        bytes,
-        filename: _newFileName ?? 'product_image.jpg',
-      ));
-
-      final response = await request.send();
-      if (response.statusCode == 200) {
-        final resData = await response.stream.bytesToString();
-        final json = jsonDecode(resData);
-        return json['secure_url'];
-      } else {
-        debugPrint('Cloudinary Upload Failed: ${response.statusCode}');
-        return null;
-      }
-    } catch (e) {
-      debugPrint('Cloudinary Upload Error: $e');
-      return null;
-    }
-  }
-
   Future<void> _submit() async {
     final name = _nameController.text.trim();
     final priceStr = _priceController.text.trim();
-    if (name.isEmpty || priceStr.isEmpty) return;
-
     final price = double.tryParse(priceStr);
-    if (price == null) return;
+    if (name.isEmpty || price == null || !price.isFinite || price < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a meal name and valid price.')),
+      );
+      return;
+    }
 
     setState(() => _isLoading = true);
 
     try {
-      String? imageUrl = _existingImageUrl;
-      if (_newImageBytes != null) {
-        imageUrl = await _uploadToCloudinary(_newImageBytes!);
-      }
-
-      await FirebaseFirestore.instance.collection('products').doc(widget.productId).update({
-        'name': name,
-        'price': price,
-        'category': _selectedCategory,
-        'image': imageUrl,
-      });
-
+      await RestaurantMenuRepository().updateMenuItem(
+        productId: widget.productId,
+        name: name,
+        price: price,
+        description: _descriptionController.text.trim(),
+        category: _selectedCategory,
+        existingImageUrl: _existingImageUrl,
+        imageBytes: _newImageBytes,
+        imageFileName: _newFileName,
+      );
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      debugPrint('Error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Unable to update menu item: $e')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -128,7 +124,12 @@ class _AdminEditProductScreenState extends State<AdminEditProductScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(title: Text('Edit Product', style: GoogleFonts.inter(fontWeight: FontWeight.bold))),
+      appBar: AppBar(
+        title: Text(
+          'Edit Menu Item',
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -136,33 +137,76 @@ class _AdminEditProductScreenState extends State<AdminEditProductScreen> {
             GestureDetector(
               onTap: _pickImage,
               child: Container(
-                width: 150, height: 150,
-                decoration: BoxDecoration(color: Colors.grey.shade50, borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.grey.shade200)),
+                width: 150,
+                height: 150,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
                 child: _newImageBytes != null
-                    ? ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.memory(_newImageBytes!, fit: BoxFit.cover))
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.memory(_newImageBytes!, fit: BoxFit.cover),
+                      )
                     : _existingImageUrl != null
-                        ? ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.network(_existingImageUrl!, fit: BoxFit.cover))
-                        : const Icon(Icons.add_a_photo_outlined, size: 40, color: Colors.grey),
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.network(
+                          _existingImageUrl!,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.add_a_photo_outlined,
+                        size: 40,
+                        color: Colors.grey,
+                      ),
               ),
             ),
             const SizedBox(height: 32),
-            TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'Product Name')),
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(labelText: 'Meal Name'),
+            ),
             const SizedBox(height: 16),
-            TextField(controller: _priceController, decoration: const InputDecoration(labelText: 'Price', prefixText: '\$ '), keyboardType: TextInputType.number),
+            TextField(
+              controller: _descriptionController,
+              decoration: const InputDecoration(labelText: 'Description'),
+              maxLines: 3,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _priceController,
+              decoration: const InputDecoration(
+                labelText: 'Price',
+                prefixText: '\$ ',
+              ),
+              keyboardType: TextInputType.number,
+            ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _selectedCategory,
+              key: ValueKey(_selectedCategory),
+              initialValue: _selectedCategory,
               decoration: const InputDecoration(labelText: 'Category'),
-              items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+              items: restaurantCategories
+                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                  .toList(),
               onChanged: (val) => setState(() => _selectedCategory = val!),
             ),
             const SizedBox(height: 32),
             SizedBox(
-              width: double.infinity, height: 50,
+              width: double.infinity,
+              height: 50,
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _submit,
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1B4D3E), foregroundColor: Colors.white),
-                child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text('Update Product'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1B4D3E),
+                  foregroundColor: Colors.white,
+                ),
+                child: _isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text('Update Menu Item'),
               ),
             ),
           ],

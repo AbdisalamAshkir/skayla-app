@@ -7,7 +7,8 @@ class CustomerInformationScreen extends StatefulWidget {
   const CustomerInformationScreen({super.key});
 
   @override
-  State<CustomerInformationScreen> createState() => _CustomerInformationScreenState();
+  State<CustomerInformationScreen> createState() =>
+      _CustomerInformationScreenState();
 }
 
 class _CustomerInformationScreenState extends State<CustomerInformationScreen> {
@@ -53,7 +54,10 @@ class _CustomerInformationScreenState extends State<CustomerInformationScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20.0,
+                  vertical: 10.0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -118,12 +122,14 @@ class _CustomerInformationScreenState extends State<CustomerInformationScreen> {
           hintText: hintText,
           hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 15,
+          ),
         ),
       ),
     );
   }
-
 
   Widget _buildBottomSummary() {
     return Consumer<CartProvider>(
@@ -150,36 +156,64 @@ class _CustomerInformationScreenState extends State<CustomerInformationScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Subtotal', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                  Text('\$${cartProvider.subtotal.toStringAsFixed(2)}', 
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const Text(
+                    'Subtotal',
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                  Text(
+                    '\$${cartProvider.subtotal.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Shipping', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                  Text('Free', style: TextStyle(color: Color(0xFF1B4D3E), fontSize: 14, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Shipping',
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                  Text(
+                    'Free',
+                    style: TextStyle(
+                      color: Color(0xFF1B4D3E),
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Total Amount', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  Text('\$${cartProvider.total.toStringAsFixed(2)}', 
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                  const Text(
+                    'Total Amount',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  Text(
+                    '\$${cartProvider.total.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
               InkWell(
                 onTap: () {
-                  if (_nameController.text.trim().isEmpty || 
-                      _cityController.text.trim().isEmpty || 
+                  if (_nameController.text.trim().isEmpty ||
+                      _cityController.text.trim().isEmpty ||
                       _phoneController.text.trim().isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please fill all information')),
+                      const SnackBar(
+                        content: Text('Please fill all information'),
+                      ),
                     );
                     return;
                   }
@@ -193,7 +227,8 @@ class _CustomerInformationScreenState extends State<CustomerInformationScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => PaymentScreen(customerInfo: customerInfo),
+                      builder: (context) =>
+                          PaymentScreen(customerInfo: customerInfo),
                     ),
                   );
                 },
@@ -223,11 +258,8 @@ class _CustomerInformationScreenState extends State<CustomerInformationScreen> {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Secure checkout powered by Skayla',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 12,
-                ),
+                'Secure checkout powered by Ashkir Restaurants',
+                style: TextStyle(color: Colors.grey, fontSize: 12),
               ),
             ],
           ),

@@ -28,6 +28,47 @@ class CartProvider with ChangeNotifier {
     return subtotal;
   }
 
+  void updateProducts(List<Product> products) {
+    final productsById = {for (final product in products) product.id: product};
+    final updatedItems = <String, CartItem>{};
+    var changed = false;
+
+    for (final entry in _items.entries) {
+      final cartItem = entry.value;
+      final product = productsById[entry.key];
+      if (product == null) {
+        changed = true;
+        continue;
+      }
+      if (!_sameProduct(cartItem.product, product)) {
+        updatedItems[entry.key] = CartItem(
+          id: cartItem.id,
+          product: product,
+          attribute: cartItem.attribute,
+          quantity: cartItem.quantity,
+        );
+        changed = true;
+      } else {
+        updatedItems[entry.key] = cartItem;
+      }
+    }
+
+    if (changed) {
+      _items
+        ..clear()
+        ..addAll(updatedItems);
+      notifyListeners();
+    }
+  }
+
+  bool _sameProduct(Product first, Product second) {
+    return first.title == second.title &&
+        first.category == second.category &&
+        first.price == second.price &&
+        first.image == second.image &&
+        first.description == second.description;
+  }
+
   void addToCart(Product product, {String attribute = ''}) {
     if (_items.containsKey(product.id)) {
       // increase quantity
@@ -72,7 +113,7 @@ class CartProvider with ChangeNotifier {
 
   void decrementQuantity(String productId) {
     if (!_items.containsKey(productId)) return;
-    
+
     if (_items[productId]!.quantity > 1) {
       _items.update(
         productId,

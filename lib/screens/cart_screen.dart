@@ -14,7 +14,11 @@ class CartScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.black,
+            size: 20,
+          ),
           onPressed: () {
             if (Navigator.canPop(context)) {
               Navigator.pop(context);
@@ -38,12 +42,16 @@ class CartScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                   Icon(Icons.shopping_cart_outlined, size: 80, color: Colors.grey),
-                   SizedBox(height: 20),
-                   Text(
+                  Icon(
+                    Icons.shopping_cart_outlined,
+                    size: 80,
+                    color: Colors.grey,
+                  ),
+                  SizedBox(height: 20),
+                  Text(
                     'Your cart is empty',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                   ),
+                  ),
                 ],
               ),
             );
@@ -66,7 +74,8 @@ class CartScreen extends StatelessWidget {
                       return _buildCartItem(
                         cartItemId: cartItem.product.id,
                         title: cartItem.product.title,
-                        price: '\$${(cartItem.product.price * cartItem.quantity).toStringAsFixed(2)}',
+                        price:
+                            '\$${(cartItem.product.price * cartItem.quantity).toStringAsFixed(2)}',
                         attribute: cartItem.attribute,
                         quantity: cartItem.quantity,
                         imageUrl: cartItem.product.image,
@@ -121,11 +130,18 @@ class CartScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFF5F6F8),
               borderRadius: BorderRadius.circular(12),
-              image: DecorationImage(
-                image: NetworkImage(imageUrl),
-                fit: BoxFit.cover,
-              ),
             ),
+            child: imageUrl.isEmpty
+                ? const Icon(Icons.restaurant, color: Colors.grey)
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.restaurant, color: Colors.grey),
+                    ),
+                  ),
           ),
           const SizedBox(width: 15),
           // Details
@@ -153,17 +169,17 @@ class CartScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   attribute,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     // Quantity adjuster
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF8F9FA),
                         borderRadius: BorderRadius.circular(20),
@@ -171,8 +187,13 @@ class CartScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           InkWell(
-                            onTap: () => cartProvider.decrementQuantity(cartItemId),
-                            child: Icon(Icons.remove, size: 16, color: Colors.grey.shade600),
+                            onTap: () =>
+                                cartProvider.decrementQuantity(cartItemId),
+                            child: Icon(
+                              Icons.remove,
+                              size: 16,
+                              color: Colors.grey.shade600,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Text(
@@ -184,14 +205,19 @@ class CartScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 12),
                           InkWell(
-                            onTap: () => cartProvider.incrementQuantity(cartItemId),
+                            onTap: () =>
+                                cartProvider.incrementQuantity(cartItemId),
                             child: Container(
                               padding: const EdgeInsets.all(2),
                               decoration: const BoxDecoration(
                                 color: Color(0xFF1B4D3E),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.add, size: 14, color: Colors.white),
+                              child: const Icon(
+                                Icons.add,
+                                size: 14,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ],
@@ -233,7 +259,10 @@ class CartScreen extends StatelessWidget {
                 hintText: 'Promo code',
                 hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 15,
+                ),
               ),
             ),
           ),
@@ -279,16 +308,32 @@ class CartScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Subtotal', style: TextStyle(color: Colors.grey, fontSize: 14)),
-              Text('\$${cartProvider.subtotal.toStringAsFixed(2)}', style: const TextStyle(color: Colors.grey, fontSize: 14)),
+              const Text(
+                'Subtotal',
+                style: TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+              Text(
+                '\$${cartProvider.subtotal.toStringAsFixed(2)}',
+                style: const TextStyle(color: Colors.grey, fontSize: 14),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Shipping', style: TextStyle(color: Colors.grey, fontSize: 14)),
-              Text('Free', style: TextStyle(color: Color(0xFF1B4D3E), fontSize: 14, fontWeight: FontWeight.bold)),
+              Text(
+                'Shipping',
+                style: TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+              Text(
+                'Free',
+                style: TextStyle(
+                  color: Color(0xFF1B4D3E),
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -297,8 +342,17 @@ class CartScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Total', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              Text('\$${cartProvider.total.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              const Text(
+                'Total',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              Text(
+                '\$${cartProvider.total.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
             ],
           ),
         ],

@@ -1,11 +1,11 @@
 {
-    "name": "skayla_app",
-    "short_name": "skayla_app",
+    "name": "Ashkir Restaurants",
+    "short_name": "Ashkir",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Browse the Ashkir Restaurants menu and place an order.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
