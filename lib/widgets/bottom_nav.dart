@@ -45,20 +45,16 @@ class SkaylaBottomNav extends StatelessWidget {
                 Expanded(
                   child: _buildNavItem(
                     icon: Icons.grid_view_rounded,
-                    label: 'Products',
+                    label: 'Menu',
                     index: 1,
                     isSelected: currentIndex == 1,
                   ),
                 ),
-                Expanded(
-                  child: Center(
-                    child: _buildPurchaseButton(context),
-                  ),
-                ),
+                Expanded(child: Center(child: _buildPurchaseButton(context))),
                 Expanded(
                   child: _buildNavItem(
                     icon: Icons.favorite_border_rounded,
-                    label: 'Saved',
+                    label: 'Favourites',
                     index: 3,
                     isSelected: currentIndex == 3,
                   ),
@@ -86,10 +82,7 @@ class SkaylaBottomNav extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.black,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white,
-                  width: 4,
-                ),
+                border: Border.all(color: Colors.white, width: 4),
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black26,
@@ -108,11 +101,8 @@ class SkaylaBottomNav extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   const Text(
-                    'Purchase',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                    ),
+                    'Cart',
+                    style: TextStyle(color: Colors.white, fontSize: 10),
                   ),
                 ],
               ),
@@ -123,7 +113,8 @@ class SkaylaBottomNav extends StatelessWidget {
               right: 0,
               child: Consumer<CartProvider>(
                 builder: (context, cartProvider, child) {
-                  if (cartProvider.itemCount == 0) return const SizedBox.shrink();
+                  if (cartProvider.itemCount == 0)
+                    return const SizedBox.shrink();
                   return Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(

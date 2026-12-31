@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 
 import '../models/product.dart';
+import '../providers/restaurant_menu_provider.dart';
 import '../widgets/skayla_app_bar.dart';
 import '../widgets/search_bar.dart';
 import '../widgets/promo_banner.dart';
@@ -33,11 +34,41 @@ class _SkaylaHomePageState extends State<SkaylaHomePage> {
             },
           ),
 
-          PromoBanner(searchQuery: _searchQuery),
+          const SizedBox(height: 20),
+          _buildPopularMealsHeading(),
 
-          const SizedBox(height: 20), // ✅ spacing
+          Consumer<RestaurantMenuProvider>(
+            builder: (context, menuProvider, child) {
+              if (menuProvider.loading) {
+                return const Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
 
-          _buildFeaturedProducts(),
+              if (menuProvider.error != null) {
+                return const Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: Text('Unable to load the menu.')),
+                );
+              }
+
+              final query = _searchQuery.trim().toLowerCase();
+              final meals = menuProvider.products.where((meal) {
+                return query.isEmpty ||
+                    meal.title.toLowerCase().contains(query) ||
+                    meal.category.toLowerCase().contains(query) ||
+                    meal.description.toLowerCase().contains(query);
+              }).toList();
+
+              return Column(
+                children: [
+                  PromoBanner(meals: meals),
+                  _buildPopularMeals(meals, hasSearchQuery: query.isNotEmpty),
+                ],
+              );
+            },
+          ),
 
           const SizedBox(height: 100),
         ],
@@ -45,105 +76,69 @@ class _SkaylaHomePageState extends State<SkaylaHomePage> {
     );
   }
 
-  Widget _buildFeaturedProducts() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Top Products',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF900000),
-                ),
+  Widget _buildPopularMealsHeading() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text(
+            'Popular Meals',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1B4D3E),
+            ),
+          ),
+          Row(
+            children: const [
+              Text(
+                'See All',
+                style: TextStyle(color: Colors.black87, fontSize: 13),
               ),
-              Row(
-                children: const [
-                  Text(
-                    'See All',
-                    style: TextStyle(color: Colors.black87, fontSize: 13),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.black87,
-                    size: 16,
-                  ),
-                ],
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: Colors.black87,
+                size: 16,
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPopularMeals(
+    List<Product> meals, {
+    required bool hasSearchQuery,
+  }) {
+    if (meals.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(40),
+        child: Center(
+          child: Text(
+            hasSearchQuery
+                ? 'No meals match your search.'
+                : 'No menu items found.',
+          ),
         ),
+      );
+    }
 
-        // 🔥 PRODUCTS FROM FIREBASE
-        StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('products')
-              .orderBy('createdAt', descending: true)
-              .snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Padding(
-                padding: EdgeInsets.all(40),
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-
-            if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.all(40),
-                child: Center(child: Text("No products found.")),
-              );
-            }
-
-            final allProducts = snapshot.data!.docs.map((doc) {
-              return Product.fromFirestore(doc.data() as Map<String, dynamic>, doc.id);
-            }).toList();
-
-            // 🔍 FILTER BY SEARCH
-            final displayProducts = _searchQuery.isEmpty
-                ? allProducts
-                : allProducts.where((p) {
-                    return p.title
-                            .toLowerCase()
-                            .contains(_searchQuery.toLowerCase()) ||
-                        p.category
-                            .toLowerCase()
-                            .contains(_searchQuery.toLowerCase());
-                  }).toList();
-
-            if (displayProducts.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.all(40),
-                child: Center(
-                    child: Text("No products match your search.")),
-              );
-            }
-
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.75,
-                crossAxisSpacing: 15,
-                mainAxisSpacing: 15,
-              ),
-              itemCount: displayProducts.length,
-              itemBuilder: (context, index) {
-                return ProductCard(
-                  product: displayProducts[index],
-                  showAddButton: true, // ✅ IMPORTANT
-                );
-              },
-            );
-          },
-        ),
-      ],
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        childAspectRatio: 0.75,
+        crossAxisSpacing: 15,
+        mainAxisSpacing: 15,
+      ),
+      itemCount: meals.length,
+      itemBuilder: (context, index) {
+        return ProductCard(product: meals[index], showAddButton: true);
+      },
     );
   }
 }

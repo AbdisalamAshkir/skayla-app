@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class CustomSearchBar extends StatelessWidget {
   final ValueChanged<String>? onQueryChanged;
 
-  const CustomSearchBar({
-    super.key,
-    this.onQueryChanged,
-  });
+  const CustomSearchBar({super.key, this.onQueryChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +19,7 @@ class CustomSearchBar extends StatelessWidget {
           decoration: const InputDecoration(
             border: InputBorder.none,
             prefixIcon: Icon(Icons.search, color: Colors.grey),
-            hintText: 'Search products, brands...',
+            hintText: 'Search food',
             hintStyle: TextStyle(color: Colors.grey),
             contentPadding: EdgeInsets.symmetric(vertical: 15),
           ),

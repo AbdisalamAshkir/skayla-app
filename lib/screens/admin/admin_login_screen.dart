@@ -66,7 +66,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text('Admin Login', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(
+          'Admin Login',
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
         elevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: const Color(0xFF1B4D3E),
@@ -79,11 +82,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.admin_panel_settings_rounded, size: 80, color: Color(0xFF1B4D3E)),
+                const Icon(
+                  Icons.admin_panel_settings_rounded,
+                  size: 80,
+                  color: Color(0xFF1B4D3E),
+                ),
                 const SizedBox(height: 16),
                 Text(
-                  'Skayla Admin',
-                  style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.bold),
+                  'Ashkir Restaurants Admin',
+                  style: GoogleFonts.inter(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 32),
                 TextField(
@@ -91,7 +101,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   decoration: InputDecoration(
                     labelText: 'Email',
                     prefixIcon: const Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -102,10 +114,17 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     labelText: 'Password',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
                     ),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -117,11 +136,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1B4D3E),
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: _isLoading
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : Text('Sign In', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+                        : Text(
+                            'Sign In',
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
                 ),
               ],

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 
-import '../models/product.dart';
+import '../data/restaurant_menu.dart';
+import '../providers/restaurant_menu_provider.dart';
 import '../widgets/skayla_app_bar.dart';
 import '../widgets/product_card.dart';
 
@@ -15,14 +16,22 @@ class SkaylaShopScreen extends StatefulWidget {
 }
 
 class _SkaylaShopScreenState extends State<SkaylaShopScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
   String _selectedCategory = 'All';
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialCategory != null) {
+    if (restaurantCategories.contains(widget.initialCategory)) {
       _selectedCategory = widget.initialCategory!;
     }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -35,9 +44,7 @@ class _SkaylaShopScreenState extends State<SkaylaShopScreen> {
             const SkaylaAppBar(),
             _buildSearchBar(),
             _buildCategoryFilters(),
-            Expanded(
-              child: _buildProductGrid(),
-            ),
+            Expanded(child: _buildProductGrid()),
           ],
         ),
       ),
@@ -53,11 +60,13 @@ class _SkaylaShopScreenState extends State<SkaylaShopScreen> {
           color: const Color(0xFFF0F5F3),
           borderRadius: BorderRadius.circular(15),
         ),
-        child: const TextField(
-          decoration: InputDecoration(
+        child: TextField(
+          controller: _searchController,
+          onChanged: (query) => setState(() => _searchQuery = query),
+          decoration: const InputDecoration(
             border: InputBorder.none,
             prefixIcon: Icon(Icons.search, color: Colors.grey),
-            hintText: 'Search products...',
+            hintText: 'Search food',
             hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
             contentPadding: EdgeInsets.symmetric(vertical: 15),
           ),
@@ -70,109 +79,80 @@ class _SkaylaShopScreenState extends State<SkaylaShopScreen> {
   Widget _buildCategoryFilters() {
     return SizedBox(
       height: 50,
-      child: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance.collection('products').snapshots(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const SizedBox();
-          }
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.only(left: 20),
+        itemCount: restaurantCategories.length + 1,
+        itemBuilder: (context, index) {
+          final cat = index == 0 ? 'All' : restaurantCategories[index - 1];
+          final isSelected = _selectedCategory == cat;
 
-          final Set<String> categoriesSet = {'All'};
-
-          for (var doc in snapshot.data!.docs) {
-            final data = doc.data() as Map<String, dynamic>;
-            if (data['category'] != null) {
-              categoriesSet.add(data['category']);
-            }
-          }
-
-          final categories = categoriesSet.toList();
-
-          return ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.only(left: 20),
-            itemCount: categories.length,
-            itemBuilder: (context, index) {
-              final cat = categories[index];
-              final isSelected = _selectedCategory == cat;
-
-              return Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: InkWell(
-                  onTap: () {
-                    setState(() {
-                      _selectedCategory = cat;
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFF1B4D3E)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: isSelected
-                            ? Colors.transparent
-                            : Colors.grey.shade300,
-                      ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        cat,
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black54,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
+          return Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              onTap: () {
+                setState(() {
+                  _selectedCategory = cat;
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected ? const Color(0xFF1B4D3E) : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isSelected
+                        ? Colors.transparent
+                        : Colors.grey.shade300,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    cat,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : Colors.black54,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
                     ),
                   ),
                 ),
-              );
-            },
+              ),
+            ),
           );
         },
       ),
     );
   }
 
-  // 🛍 PRODUCTS
   Widget _buildProductGrid() {
-    Query query = FirebaseFirestore.instance.collection('products');
-
-    if (_selectedCategory != 'All') {
-      query = query.where('category', isEqualTo: _selectedCategory);
-    } else {
-      query = query.orderBy('createdAt', descending: true);
-    }
-
-    return StreamBuilder<QuerySnapshot>(
-      stream: query.snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+    return Consumer<RestaurantMenuProvider>(
+      builder: (context, menuProvider, child) {
+        if (menuProvider.loading) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const Center(child: Text("No products found"));
+        if (menuProvider.error != null) {
+          return const Center(child: Text('Unable to load the menu.'));
         }
 
-        final products = snapshot.data!.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-
-          return Product(
-            id: doc.id,
-            title: data['name'] ?? '',
-            category: data['category'] ?? '',
-            price: data['price'] != null
-                ? (data['price'] is String
-                    ? double.parse(data['price'])
-                    : data['price'].toDouble())
-                : 0.0,
-            image: data['image'] ?? '',
-          );
+        final query = _searchQuery.trim().toLowerCase();
+        final meals = menuProvider.products.where((meal) {
+          final matchesCategory =
+              _selectedCategory == 'All' || meal.category == _selectedCategory;
+          final matchesSearch =
+              query.isEmpty ||
+              meal.title.toLowerCase().contains(query) ||
+              meal.category.toLowerCase().contains(query) ||
+              meal.description.toLowerCase().contains(query);
+          return matchesCategory && matchesSearch;
         }).toList();
+
+        if (meals.isEmpty) {
+          return const Center(child: Text('No menu items found'));
+        }
 
         return GridView.builder(
           padding: const EdgeInsets.all(20),
@@ -182,12 +162,9 @@ class _SkaylaShopScreenState extends State<SkaylaShopScreen> {
             crossAxisSpacing: 15,
             mainAxisSpacing: 20,
           ),
-          itemCount: products.length,
+          itemCount: meals.length,
           itemBuilder: (context, index) {
-            return ProductCard(
-              product: products[index],
-              showAddButton: true,
-            );
+            return ProductCard(product: meals[index], showAddButton: true);
           },
         );
       },

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../data/restaurant_menu.dart';
 
 class CategoryList extends StatelessWidget {
   const CategoryList({super.key});
@@ -33,76 +33,49 @@ class CategoryList extends StatelessWidget {
         ),
         SizedBox(
           height: 100,
-          child: StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance.collection('products').snapshots(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(left: 20),
+            itemCount: restaurantCategories.length,
+            itemBuilder: (context, index) {
+              final categoryName = restaurantCategories[index];
+              final categoryIcon = switch (categoryName) {
+                'Burgers' => Icons.lunch_dining_outlined,
+                'Pizza' => Icons.local_pizza_outlined,
+                'Chicken' => Icons.set_meal_outlined,
+                'Rice' => Icons.rice_bowl_outlined,
+                'Pasta' => Icons.dinner_dining_outlined,
+                'Drinks' => Icons.local_drink_outlined,
+                _ => Icons.category_outlined,
+              };
 
-              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                return const Center(child: Text("No categories found", style: TextStyle(color: Colors.grey)));
-              }
-
-              // Extract unique categories from products
-              // Using a Set to avoid duplicates
-              final Set<String> uniqueCategoriesSet = {};
-              for (var doc in snapshot.data!.docs) {
-                final data = doc.data() as Map<String, dynamic>;
-                if (data.containsKey('category') && data['category'] != null && data['category'] != '') {
-                  uniqueCategoriesSet.add(data['category'].toString());
-                }
-              }
-
-              final List<String> uniqueCategories = uniqueCategoriesSet.toList();
-              
-              if (uniqueCategories.isEmpty) {
-                 return const Center(child: Text("No categories found", style: TextStyle(color: Colors.grey)));
-              }
-
-              return ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(left: 20),
-                itemCount: uniqueCategories.length,
-                itemBuilder: (context, index) {
-                  final String categoryName = uniqueCategories[index];
-                  
-                  // Quick mapping for icons based on text
-                  IconData catIcon = Icons.category_outlined;
-                  if (categoryName.toLowerCase().contains('decor')) catIcon = Icons.home_outlined;
-                  if (categoryName.toLowerCase().contains('paint')) catIcon = Icons.format_paint_outlined;
-                  if (categoryName.toLowerCase().contains('resin')) catIcon = Icons.water_drop_outlined;
-                  if (categoryName.toLowerCase().contains('silicone')) catIcon = Icons.cookie_outlined;
-                  
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 20),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(15),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFE0EAE7),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            catIcon,
-                            color: const Color(0xFF1B4D3E),
-                            size: 28,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          categoryName,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black54,
-                          ),
-                        ),
-                      ],
+              return Padding(
+                padding: const EdgeInsets.only(right: 20),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE0EAE7),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        categoryIcon,
+                        color: const Color(0xFF1B4D3E),
+                        size: 28,
+                      ),
                     ),
-                  );
-                },
+                    const SizedBox(height: 8),
+                    Text(
+                      categoryName,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
               );
             },
           ),

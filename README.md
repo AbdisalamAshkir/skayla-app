@@ -1,16 +1,25 @@
-# skayla_app
+# Ashkir Restaurants
 
-A new Flutter project.
+A Flutter restaurant ordering application.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+Install dependencies and run the app with Flutter:
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Isolated Firebase emulator smoke test
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The emulator-only rules and config in `firebase.test.json` are separate from the
+app's production Firebase config. Run the Firestore write/delete smoke test with
+a local JDK and Firebase CLI:
+
+```sh
+npx --yes firebase-tools@13.35.1 --config firebase.test.json --project demo-ashkir-restaurants emulators:exec --only firestore --non-interactive "node test/firebase_emulator_smoke.mjs"
+```
+
+The test uses only the `demo-ashkir-restaurants` Firestore emulator and cleans up
+its temporary document.

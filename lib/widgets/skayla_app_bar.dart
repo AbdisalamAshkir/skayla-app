@@ -33,9 +33,9 @@ class SkaylaAppBar extends StatelessWidget {
             ),
           ),
           const Text(
-            'Skayla Shop',
+            'Ashkir Restaurants',
             style: TextStyle(
-              fontSize: 22,
+              fontSize: 19,
               fontWeight: FontWeight.bold,
               color: Color(0xFF1B4D3E),
             ),
@@ -57,8 +57,11 @@ class SkaylaAppBar extends StatelessWidget {
                     color: const Color(0xFF1B4D3E).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.shopping_bag_outlined,
-                      color: Color(0xFF1B4D3E), size: 24),
+                  child: const Icon(
+                    Icons.shopping_bag_outlined,
+                    color: Color(0xFF1B4D3E),
+                    size: 24,
+                  ),
                 ),
                 Consumer<CartProvider>(
                   builder: (context, cartProvider, child) {

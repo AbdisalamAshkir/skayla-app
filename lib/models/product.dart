@@ -4,22 +4,25 @@ class Product {
   final String category;
   final double price;
   final String image;
+  final String description;
 
-  Product({
+  const Product({
     required this.id,
     required this.title,
     required this.category,
     required this.price,
     required this.image,
+    this.description = '',
   });
 
   factory Product.fromFirestore(Map<String, dynamic> data, String id) {
     return Product(
       id: id,
-      title: data['name'] ?? data['title'] ?? '',
-      category: data['category'] ?? '',
+      title: (data['name'] ?? data['title'] ?? '').toString(),
+      category: (data['category'] ?? '').toString(),
       price: _parsePrice(data['price']),
-      image: data['image'] ?? '',
+      image: (data['image'] ?? '').toString(),
+      description: (data['description'] ?? '').toString(),
     );
   }
 
